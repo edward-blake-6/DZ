@@ -7,13 +7,11 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-import static com.codeborne.selenide.Selenide.*;
-import static org.assertj.core.api.Assertions.assertThat;
+import static com.codeborne.selenide.Selenide.closeWebDriver;
 
 public class WebFormPageTest {
 
@@ -31,7 +29,6 @@ public class WebFormPageTest {
     @AfterEach
     public void teardown() throws IOException {
         Files.deleteIfExists(testFile);
-
         closeWebDriver();
     }
 

@@ -11,15 +11,12 @@
     <packaging>jar</packaging>
 
     <properties>
-        <maven.compiler.source>11</maven.compiler.source>
-        <maven.compiler.target>11</maven.compiler.target>
+        <maven.compiler.release>11</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <selenide.version>6.19.1</selenide.version>
         <junit.version>5.10.0</junit.version>
-        <assertj.version>3.24.2</assertj.version>
-        <webdrivermanager.version>5.6.2</webdrivermanager.version>
         <allure.version>2.24.0</allure.version>
-        <maven-surefire-plugin.version>3.1.2</maven-surefire-plugin.version>
+        <aspectj.version>1.9.20</aspectj.version>
     </properties>
 
     <dependencies>
@@ -39,23 +36,7 @@
             <scope>test</scope>
         </dependency>
 
-        <!-- AssertJ для улучшенных ассертов -->
-        <dependency>
-            <groupId>org.assertj</groupId>
-            <artifactId>assertj-core</artifactId>
-            <version>${assertj.version}</version>
-            <scope>test</scope>
-        </dependency>
-
-        <!-- WebDriverManager для управления драйверами -->
-        <dependency>
-            <groupId>io.github.bonigarcia</groupId>
-            <artifactId>webdrivermanager</artifactId>
-            <version>${webdrivermanager.version}</version>
-            <scope>test</scope>
-        </dependency>
-
-        <!-- Allure для отчетов -->
+        <!-- Allure для аннотаций @Story и @Description -->
         <dependency>
             <groupId>io.qameta.allure</groupId>
             <artifactId>allure-junit5</artifactId>
@@ -63,11 +44,11 @@
             <scope>test</scope>
         </dependency>
 
-        <!-- Для работы с properties файлами -->
+        <!-- AspectJ для Allure (важно!) -->
         <dependency>
-            <groupId>commons-configuration</groupId>
-            <artifactId>commons-configuration</artifactId>
-            <version>1.10</version>
+            <groupId>org.aspectj</groupId>
+            <artifactId>aspectjweaver</artifactId>
+            <version>${aspectj.version}</version>
             <scope>test</scope>
         </dependency>
     </dependencies>
@@ -80,54 +61,32 @@
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>3.11.0</version>
                 <configuration>
-                    <source>${maven.compiler.source}</source>
-                    <target>${maven.compiler.target}</target>
+                    <release>${maven.compiler.release}</release>
+                    <encoding>${project.build.sourceEncoding}</encoding>
                 </configuration>
             </plugin>
 
-            <!-- Запуск тестов -->
+            <!-- Запуск тестов с поддержкой Allure -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
-                <version>${maven-surefire-plugin.version}</version>
+                <version>3.1.2</version>
                 <configuration>
+                    <argLine>
+                        -javaagent:"${settings.localRepository}/org/aspectj/aspectjweaver/${aspectj.version}/aspectjweaver-${aspectj.version}.jar"
+                    </argLine>
+                    <systemProperties>
+                        <property>
+                            <name>allure.results.directory</name>
+                            <value>${project.build.directory}/allure-results</value>
+                        </property>
+                    </systemProperties>
                     <systemPropertyVariables>
                         <selenide.browser>chrome</selenide.browser>
                         <selenide.headless>false</selenide.headless>
                     </systemPropertyVariables>
-                    <argLine>
-                        -Dfile.encoding=UTF-8
-                    </argLine>
                 </configuration>
-            </plugin>
-
-            <!-- Allure отчеты -->
-            <plugin>
-                <groupId>io.qameta.allure</groupId>
-                <artifactId>allure-maven</artifactId>
-                <version>2.12.0</version>
             </plugin>
         </plugins>
     </build>
-
-    <profiles>
-        <profile>
-            <id>chrome</id>
-            <properties>
-                <selenide.browser>chrome</selenide.browser>
-            </properties>
-        </profile>
-        <profile>
-            <id>firefox</id>
-            <properties>
-                <selenide.browser>firefox</selenide.browser>
-            </properties>
-        </profile>
-        <profile>
-            <id>headless</id>
-            <properties>
-                <selenide.headless>true</selenide.headless>
-            </properties>
-        </profile>
-    </profiles>
 </project>

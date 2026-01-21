@@ -1,6 +1,7 @@
 package com.example.pages;
 
 import com.codeborne.selenide.SelenideElement;
+import com.codeborne.selenide.WebDriverRunner;
 import org.openqa.selenium.By;
 
 import static com.codeborne.selenide.Selenide.*;
@@ -24,6 +25,6 @@ public abstract class BasePage {
     }
 
     public String getCurrentUrl() {
-        return WebDriverRunner.url();
+        return WebDriverRunner.getWebDriver().getCurrentUrl();
     }
 }
